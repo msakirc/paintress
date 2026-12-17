@@ -74,8 +74,8 @@ The provider is chosen by `pick.model.provider` (`"pollinations"`, `"huggingface
 
 - `renoir` (validation), `clair_obscur` (local server URL / availability), `httpx`.
 - Env: `HF_TOKEN` (Hugging Face), `CLAIR_OBSCUR_EXE` / `CLAIR_OBSCUR_BACKEND`
-  (`comfyui` default, or `a1111`) / `CLAIR_OBSCUR_MODEL` (the ComfyUI checkpoint name
-  written into the workflow's `ckpt_name`).
+  (`comfyui` default, or `a1111`) / `CLAIR_OBSCUR_MODEL` (overrides an all-in-one
+  checkpoint filename only; never split-file models).
 
 ## Gotchas
 
@@ -84,6 +84,20 @@ The provider is chosen by `pick.model.provider` (`"pollinations"`, `"huggingface
   would escape `out_dir` yields `error="path_escape"` and nothing is written.
 - The local provider's `available()` re-reads `CLAIR_OBSCUR_EXE` on every call (no
   stale singleton).
+- The local ComfyUI provider samples with the profile on `pick.model` (`checkpoint`,
+  `native_px`, `steps`, `cfg`, `sampler`, `scheduler`); missing fields fall back to
+  generic SD settings (20 steps, cfg 7, `euler`/`normal`). With `native_px` set it
+  renders at that pixel budget in the requested aspect and scales to the exact
+  requested size. Distilled models need their profile: generic settings render
+  burnt output.
+- Split-file models (FLUX.2/3 class) set `unet`, `text_encoder`,
+  `text_encoder_type` and `vae` instead of `checkpoint`. The graph then uses
+  `UNETLoader` + `CLIPLoader` + `VAELoader`, and the empty-latent node named
+  by `latent`.
+- There is no built-in checkpoint: with no profile on the pick and no
+  `CLAIR_OBSCUR_MODEL`, the ComfyUI path raises `comfyui_no_model` and posts
+  nothing.
+- An unset `seed` is randomized and reported in `ImageResult.seed_used`.
 
 ## Tests
 
@@ -102,7 +116,7 @@ Hüsam's image lane calls `paintress.generate()` with the image model [fatih_hoc
 
 ## License
 
-MIT. See [LICENSE](https://github.com/msakirc/kutai/blob/main/LICENSE).
+[PolyForm Strict License 1.0.0](https://github.com/msakirc/kutai/blob/main/LICENSE). Individuals may use it for personal, noncommercial purposes, and so may charities, schools, public research bodies and government institutions. **Companies need written permission**, and nobody may change or redistribute it. For a license, [contact me on GitHub](https://github.com/msakirc).
 
 ---
 <a id="türkçe"></a>
@@ -180,4 +194,4 @@ Hüsam'ın görüntü hattı, [fatih_hoca](https://github.com/msakirc/fatih-hoca
 
 ### Lisans
 
-MIT. [LICENSE](https://github.com/msakirc/kutai/blob/main/LICENSE) dosyasına bakın.
+[PolyForm Strict License 1.0.0](https://github.com/msakirc/kutai/blob/main/LICENSE). Kişiler bu paketi kişisel ve ticari olmayan amaçlarla kullanabilir. Hayır kurumları, okullar, kamu araştırma kurumları ve devlet kurumları da kullanabilir. **Şirketlerin yazılı izin alması gerekir.** Kimse kodu değiştiremez ya da başkasına dağıtamaz. İzin için [GitHub üzerinden bana ulaşın](https://github.com/msakirc).

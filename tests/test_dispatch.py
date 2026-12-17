@@ -7,7 +7,7 @@ from paintress import _safe_filename
 class _FakeProvider:
     name = "fake"
     def available(self): return True
-    async def generate(self, spec, *, base_url=None):
+    async def generate(self, spec, *, base_url=None, model=None):
         return b"PNGBYTES", {"seed_used": 7}
 
 
@@ -105,3 +105,25 @@ async def test_path_escape_returns_error(monkeypatch, tmp_path):
         ImageSpec(prompt="x", out_dir=str(tmp_path), filename_hint="whatever"),
     )
     assert res.error == "path_escape"
+
+
+@pytest.mark.asyncio
+async def test_generate_hands_the_picked_model_to_the_provider(monkeypatch, tmp_path):
+    """Providers need the model's catalog knowledge (e.g. a local
+    checkpoint's sampling profile), not just the provider name."""
+    seen = {}
+
+    class _ModelAware(_FakeProvider):
+        async def generate(self, spec, *, base_url=None, model=None):
+            seen["model"] = model
+            return b"PNGBYTES", {}
+
+    monkeypatch.setattr("paintress._PROVIDERS", {"fake": _ModelAware()})
+    monkeypatch.setattr("paintress.assess", lambda b: type("V", (), {"ok": True, "reason": ""})())
+
+    class Pick:
+        class model:
+            provider = "fake"; endpoint = ""; api_base = None
+            cost_per_image = 0.0; name = "fake/model"; is_local = False
+    await generate(Pick(), ImageSpec(prompt="a cat", out_dir=str(tmp_path)))
+    assert seen["model"] is Pick.model

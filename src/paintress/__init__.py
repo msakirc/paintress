@@ -36,7 +36,7 @@ async def generate(pick, spec: ImageSpec) -> ImageResult:
     base_url = getattr(model, "api_base", None) or getattr(model, "endpoint", None)
     started = time.time()
     try:
-        data, meta = await prov.generate(spec, base_url=base_url)
+        data, meta = await prov.generate(spec, base_url=base_url, model=model)
     except Exception as exc:
         return ImageResult(provider=provider, model=getattr(model, "name", ""),
                            error=f"provider_raised:{exc.__class__.__name__}:{exc}")

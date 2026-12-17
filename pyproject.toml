@@ -7,7 +7,7 @@ name = "paintress"
 version = "0.1.0"
 description = "Image-generation caller for Pollinations, Hugging Face and a local ComfyUI/A1111 server, with output checks."
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-PolyForm-Strict-1.0.0"
 authors = [{ name = "Sakir Cimen" }]
 keywords = ["image-generation", "stable-diffusion", "comfyui", "huggingface", "kutai"]
 classifiers = [

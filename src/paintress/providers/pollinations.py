@@ -18,7 +18,7 @@ class PollinationsProvider:
     def available(self) -> bool:
         return True  # no key, public free service
 
-    async def generate(self, spec: ImageSpec, *, base_url: str | None = None):
+    async def generate(self, spec: ImageSpec, *, base_url: str | None = None, model=None):
         seed = spec.seed if spec.seed is not None else random.randint(1, 2_000_000_000)
         # safe="" encodes "/" too — pollinations puts the prompt in the path.
         prompt = urllib.parse.quote(spec.prompt or "", safe="")

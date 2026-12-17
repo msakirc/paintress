@@ -18,7 +18,7 @@ class HuggingFaceProvider:
     def available(self) -> bool:
         return bool(os.getenv("HF_TOKEN"))
 
-    async def generate(self, spec: ImageSpec, *, base_url: str | None = None):
+    async def generate(self, spec: ImageSpec, *, base_url: str | None = None, model=None):
         token = os.getenv("HF_TOKEN")
         headers = {"Authorization": f"Bearer {token}", "Accept": "image/png"}
         payload = {"inputs": spec.prompt or ""}
